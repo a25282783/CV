@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastAPI 多租戶點數管理系統</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #5f6b7a;
+      --line: #d9dee7;
+      --accent: #2563eb;
+      --accent-soft: #e8f0ff;
+      --tag-bg: #eef2f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
+        "PingFang TC", "Microsoft JhengHei", Arial, sans-serif;
+      line-height: 1.65;
+    }
+
+    .page {
+      width: min(960px, calc(100% - 32px));
+      margin: 40px auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 40px;
+    }
+
+    .header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .summary {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--tag-bg);
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .section {
+      margin-top: 30px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin: 8px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fbfcfe;
+    }
+
+    .item h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .highlight {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 14px 16px;
+      border-radius: 6px;
+      color: #1e3a8a;
+    }
+
+    .resume-block {
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+      margin-top: 32px;
+    }
+
+    .resume-title {
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 24px, 960px);
+        margin: 20px auto;
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .summary {
+        font-size: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <p class="eyebrow">Backend Project</p>
+      <h1>FastAPI 多租戶點數管理系統</h1>
+      <p class="summary">
+        使用 FastAPI、PostgreSQL、SQLAlchemy Async、Docker 與 Gradio
+        開發的點數平台，支援商戶註冊、API Key 驗證、點數規則管理、
+        交易流水紀錄與管理後台操作。
+      </p>
+
+      <div class="meta" aria-label="技術棧">
+        <span class="tag">FastAPI</span>
+        <span class="tag">Python</span>
+        <span class="tag">PostgreSQL</span>
+        <span class="tag">SQLAlchemy Async</span>
+        <span class="tag">Docker Compose</span>
+        <span class="tag">Gradio</span>
+        <span class="tag">RESTful API</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>專案介紹</h2>
+      <p>
+        本專案是一套面向多商戶情境的點數管理平台。系統透過
+        <strong>x-api-key</strong> 辨識請求來源，並依據商戶身份動態切換
+        PostgreSQL schema，讓不同商戶的點數規則與交易資料彼此隔離。
+        平台提供點數規則 CRUD、交易紀錄新增與查詢、商戶 API Key 管理，
+        並使用 Gradio 建立簡易管理介面，方便進行後台操作與資料檢視。
+      </p>
+      <p>
+        在交易寫入流程中，系統會根據使用者與點數規則取得 PostgreSQL
+        advisory lock，再讀取最新餘額並寫入新的交易流水，降低同一使用者在
+        高併發情境下發生餘額計算錯誤的風險。
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>核心功能</h2>
+      <div class="grid">
+        <article class="item">
+          <h3>商戶與 API Key 管理</h3>
+          <p>
+            支援商戶註冊、API Key 產生、有效期限設定與啟用狀態檢查，
+            作為租戶驗證與資料隔離的入口。
+          </p>
+        </article>
+
+        <article class="item">
+          <h3>多租戶資料隔離</h3>
+          <p>
+            以 PostgreSQL schema 作為租戶隔離單位，請求進入後依據
+            API Key 動態設定 search_path。
+          </p>
+        </article>
+
+        <article class="item">
+          <h3>點數規則管理</h3>
+          <p>
+            提供點數規則新增、查詢、更新與刪除 API，讓不同商戶可維護各自的
+            點數換算設定。
+          </p>
+        </article>
+
+        <article class="item">
+          <h3>交易流水與餘額計算</h3>
+          <p>
+            每筆點數異動都會保存 uid、規則 ID、異動數量、交易後餘額與
+            JSON 明細，便於查詢與稽核。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>技術亮點</h2>
+      <ul>
+        <li>
+          使用 <strong>FastAPI</strong> 建立 RESTful API，並透過 Swagger
+          自動產生 API 文件，方便測試與串接。
+        </li>
+        <li>
+          使用 <strong>SQLAlchemy Async</strong> 與 async session
+          處理非同步資料庫操作。
+        </li>
+        <li>
+          以 <strong>PostgreSQL schema</strong> 實作多租戶資料隔離，
+          降低跨商戶資料混用風險。
+        </li>
+        <li>
+          使用 <strong>PostgreSQL advisory lock</strong>
+          控制同一使用者點數交易的併發寫入，維持餘額一致性。
+        </li>
+        <li>
+          實作統一 API 回傳格式與全域例外處理，提高前後端串接一致性。
+        </li>
+        <li>
+          使用 <strong>Docker Compose</strong> 整合 FastAPI、PostgreSQL
+          與 Gradio 後台，簡化本地部署與驗證流程。
+        </li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>架構摘要</h2>
+      <p class="highlight">
+        Client request → x-api-key 驗證 → 查詢商戶與 API Key 狀態 →
+        動態切換 tenant schema → 執行點數規則或交易操作 → 統一格式回傳結果
+      </p>
+    </section>
+
+    <section class="resume-block">
+      <h2>履歷可貼版本</h2>
+      <p class="resume-title">FastAPI 多租戶點數管理系統</p>
+      <ul>
+        <li>
+          使用 FastAPI、PostgreSQL、SQLAlchemy Async 建置 RESTful
+          點數管理 API，支援商戶、API Key、點數規則與交易紀錄管理。
+        </li>
+        <li>
+          設計多租戶架構，依據 x-api-key 動態切換 PostgreSQL schema，
+          實現商戶資料隔離。
+        </li>
+        <li>
+          實作交易流水與餘額計算邏輯，透過 PostgreSQL advisory lock
+          處理併發交易，降低點數餘額競態風險。
+        </li>
+        <li>
+          建立統一 API 回傳格式、全域錯誤處理與日誌紀錄，提升 API
+          可維護性與除錯效率。
+        </li>
+        <li>
+          使用 Docker Compose 整合 FastAPI、PostgreSQL 與 Gradio
+          管理後台，提供本地快速部署與測試環境。
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

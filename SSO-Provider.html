@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSO Provider - 專案介紹</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f6f7f9;
+      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      line-height: 1.7;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .project {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 32px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      color: #111827;
+      font-size: 28px;
+      line-height: 1.3;
+    }
+
+    h2 {
+      margin: 28px 0 12px;
+      color: #111827;
+      font-size: 20px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 22px;
+    }
+
+    li {
+      margin: 8px 0;
+    }
+
+    code {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    .meta {
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+    }
+
+    .summary {
+      margin-top: 12px;
+      padding: 16px;
+      background: #f9fafb;
+      border-left: 4px solid #2563eb;
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 24px 14px;
+      }
+
+      .project {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="project">
+      <h1>SSO Provider - 多站台單一登入驗證系統</h1>
+
+      <div class="meta">
+        <p><strong>專案類型：</strong>身分驗證系統 / SSO PoC</p>
+        <p><strong>技術棧：</strong>Python 3.11、FastAPI、SQLAlchemy、MySQL、Jinja2、JWT、Docker</p>
+      </div>
+
+      <h2>專案簡介</h2>
+      <p>
+        此專案是一套以 <strong>FastAPI</strong> 實作的單一登入（SSO）驗證服務，提供集中式登入頁、
+        登入後站台入口頁、JWT Token 簽發、Token 驗證與登出撤銷機制。使用者登入成功後，
+        系統會建立伺服器端 Session，並簽發帶有 <code>sub</code>、<code>email</code>、
+        <code>iat</code>、<code>exp</code>、<code>jti</code> 的 SSO Token，
+        讓多個子站台可透過 Token 驗證使用者身分。
+      </p>
+
+      <h2>核心功能</h2>
+      <ul>
+        <li>實作登入、登出、首頁與 Token 驗證 API：<code>/login</code>、<code>/logout</code>、<code>/home</code>、<code>/validate_token</code></li>
+        <li>使用 JWT 建立 SSO Token，支援到期時間、簽章驗證與唯一識別碼 <code>jti</code></li>
+        <li>將 Token 紀錄寫入 MySQL，支援登出後撤銷 Token 與後續驗證查詢</li>
+        <li>以 Session Middleware 維護登入狀態，保護首頁存取權限</li>
+        <li>首頁提供多站台入口，並自動將 SSO Token 帶入站台連結參數</li>
+        <li>密碼使用 <code>passlib</code> 雜湊驗證，避免明文儲存密碼</li>
+        <li>支援環境變數設定資料庫、Cookie、安全金鑰與 Token 有效時間</li>
+        <li>提供 Dockerfile，方便容器化部署與環境一致化</li>
+      </ul>
+
+      <h2>技術亮點</h2>
+      <ul>
+        <li><strong>驗證流程設計：</strong>將 Session 登入狀態與 JWT SSO Token 分離，兼顧後台頁面流程與跨站台驗證需求。</li>
+        <li><strong>Token 可撤銷：</strong>JWT 本身是無狀態 Token，但透過資料庫保存 <code>jti</code>，讓系統能在登出後拒絕已撤銷 Token。</li>
+        <li><strong>可設定化部署：</strong>資料庫連線、Cookie、安全金鑰與 Token 有效期皆可由環境變數調整，降低不同環境部署成本。</li>
+        <li><strong>清楚的 API 邊界：</strong>登入服務負責身分驗證與 Token 發放，子系統可透過 <code>/validate_token</code> 確認使用者登入狀態。</li>
+      </ul>
+
+      <h2>履歷精簡版</h2>
+      <p class="summary">
+        使用 Python FastAPI 建立 SSO Provider，實作登入、登出、JWT 簽發、Token 驗證與撤銷流程。
+        系統以 MySQL 保存使用者與 Token <code>jti</code> 狀態，支援多站台共用登入入口，
+        並透過 Dockerfile 與環境變數完成可部署化設定。
+      </p>
+
+      <h2>可放在履歷的條列版</h2>
+      <ul>
+        <li>以 FastAPI 設計並實作單一登入服務，支援多站台共用登入與 Token 驗證。</li>
+        <li>設計 JWT SSO Token 簽發流程，包含使用者識別、到期時間與 <code>jti</code> 唯一識別。</li>
+        <li>透過 MySQL 保存 Token 狀態，補足 JWT 無狀態架構下的登出撤銷需求。</li>
+        <li>建立登入頁、首頁站台入口與驗證 API，完成前後端基礎整合流程。</li>
+        <li>使用 Dockerfile 與環境變數管理部署設定，提升本機與部署環境一致性。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
